@@ -1057,6 +1057,9 @@ p {
 /* při focení letenky vypnout animace, ať je obrázek ostrý a rovný */
 .ticket-flip.capturing,
 .ticket-flip.capturing * { animation: none !important; transition: none !important; }
+/* při ukládání zadní strany ji na okamžik „narovnáme“, aby šla vyfotit */
+.ticket-flip.capturing-back .ticket-inner,
+.ticket-flip.capturing-back .ticket-back { transform: none !important; }
 
 .save-modal {
   position: fixed;

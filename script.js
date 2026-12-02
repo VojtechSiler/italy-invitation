@@ -553,11 +553,20 @@ saveBtn.addEventListener("click", async () => {
     await loadHtml2canvas();
     if (wasFlipped) ticketFlip.classList.remove("flipped");
     ticketFlip.classList.add("capturing");
-    const canvas = await html2canvas(document.getElementById("ticket"), {
-      scale: 2,
-      backgroundColor: null,
-      useCORS: true,
-    });
+    const opts = { scale: 2, backgroundColor: null, useCORS: true };
+    const front = await html2canvas(document.getElementById("ticket"), opts);
+    ticketFlip.classList.add("capturing-back");
+    const back = await html2canvas(ticketFlip.querySelector(".ticket-back"), opts);
+    ticketFlip.classList.remove("capturing-back");
+
+    // obě strany pod sebe do jednoho obrázku
+    const gap = 40;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(front.width, back.width);
+    canvas.height = front.height + gap + back.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(front, (canvas.width - front.width) / 2, 0);
+    ctx.drawImage(back, (canvas.width - back.width) / 2, front.height + gap);
     const url = canvas.toDataURL("image/png");
     document.getElementById("save-img").src = url;
     document.getElementById("save-link").href = url;
@@ -565,7 +574,7 @@ saveBtn.addEventListener("click", async () => {
   } catch (err) {
     document.getElementById("send-status").textContent = "Letenku se nepovedlo uložit, zkus to prosím znovu.";
   } finally {
-    ticketFlip.classList.remove("capturing");
+    ticketFlip.classList.remove("capturing", "capturing-back");
     if (wasFlipped) ticketFlip.classList.add("flipped");
     saveBtn.disabled = false;
     saveBtn.textContent = label;
