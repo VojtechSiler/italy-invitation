@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mám pro tebe jednu otázku… 🍕</title>
+  <meta name="description" content="Klikni a odpověz – Itálie 2027 ☀️">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f8a4c">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <!-- Náhled odkazu (Facebook, Messenger, WhatsApp…) – Facebook potřebuje ABSOLUTNÍ adresu obrázku. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Mám pro tebe jednu otázku… 🍕">
+  <meta property="og:description" content="Klikni a odpověz – Itálie 2027 ☀️">
+  <meta property="og:url" content="https://vojtechsiler.github.io/italy-invitation/">
+  <meta property="og:image" content="https://vojtechsiler.github.io/italy-invitation/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Skály Faraglioni na Capri">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Work+Sans:wght@400;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-shade"></div>
+  </div>
+  <div class="place" id="place" aria-hidden="true"></div>
+  <button class="credits-toggle" id="credits-toggle" type="button">📷 Fotky</button>
+  <div class="credits" id="credits" hidden>
+    <strong>Fotky z Wikimedia Commons</strong>
+    <ul id="credits-list"></ul>
+  </div>
+
+  <div class="flag-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main>
+    <!-- Ukazatel postupu (letadlo z Vídně do Itálie) + Zpět -->
+    <nav class="progress" id="progress" hidden>
+      <button class="back-btn" id="back-btn" type="button">‹ Zpět</button>
+      <div class="progress-track" aria-hidden="true">
+        <span class="progress-end">VIE</span>
+        <div class="progress-line">
+          <div class="progress-fill" id="progress-fill"></div>
+          <span class="progress-plane" id="progress-plane">✈️</span>
+        </div>
+        <span class="progress-end">ITA</span>
+      </div>
+      <span class="progress-count" id="progress-count"></span>
+    </nav>
+
+    <!-- Krok 1: hlavní otázka -->
+    <section class="step active" id="step-question">
+      <div class="emoji" aria-hidden="true">🍝 ☀️ 🍕</div>
+      <div class="kicker kicker-name">Slečno,</div>
+      <h1>pojedeš se mnou<br><em>do Itálie?</em></h1>
+      <div class="buttons">
+        <button id="yes" class="btn btn-yes" type="button">Ano</button>
+        <button id="no" class="btn btn-no" type="button" tabindex="-1">Ne</button>
+      </div>
+      <p class="no-quip" id="no-quip" aria-live="polite"></p>
+    </section>
+
+    <!-- Krok 2: výběr míst -->
+    <section class="step step-wide" id="step-places">
+      <div class="kicker">Jupííí! 🎉</div>
+      <h2>Vyber místa, která tě lákají</h2>
+      <p class="hint">Klikni na kolik chceš – klidně na všechna.</p>
+      <div class="places-grid" id="places-grid"></div>
+      <button id="places-next" class="btn btn-next" type="button" disabled>Pokračovat</button>
+    </section>
+
+    <!-- Krok 3: výběr termínu -->
+    <section class="step" id="step-dates">
+      <div class="emoji" aria-hidden="true">📅</div>
+      <h2>Kdy pojedeme?</h2>
+      <p class="hint">Klikni na den odjezdu a pak na den návratu.</p>
+
+      <div class="range-summary">
+        <div class="range-field"><span>Od</span><strong id="date-from">—</strong></div>
+        <div class="range-arrow" aria-hidden="true">→</div>
+        <div class="range-field"><span>Do</span><strong id="date-to">—</strong></div>
+      </div>
+
+      <div class="calendar">
+        <div class="cal-head">
+          <button class="cal-nav" id="cal-prev" type="button" aria-label="Předchozí měsíc">‹</button>
+          <div class="cal-title" id="cal-title"></div>
+          <button class="cal-nav" id="cal-next" type="button" aria-label="Další měsíc">›</button>
+        </div>
+        <div class="cal-grid cal-weekdays" aria-hidden="true">
+          <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+        </div>
+        <div class="cal-grid" id="cal-days"></div>
+      </div>
+
+      <p class="range-length" id="range-length">&nbsp;</p>
+      <button id="dates-next" class="btn btn-next" type="button" disabled>Pokračovat</button>
+    </section>
+
+    <!-- Krok 4: na co se těší -->
+    <section class="step step-wide" id="step-excite">
+      <div class="emoji" aria-hidden="true">✨</div>
+      <h2>Na co se nejvíc těšíš?</h2>
+      <p class="hint">Vyber všechno, co tě láká.</p>
+      <div class="choice-grid" id="excite-grid"></div>
+      <button id="excite-next" class="btn btn-next" type="button" disabled>Pokračovat</button>
+    </section>
+
+    <!-- Krok 5: tempo -->
+    <section class="step" id="step-pace">
+      <div class="emoji" aria-hidden="true">🛵</div>
+      <h2>Jaké tempo dovolené?</h2>
+      <p class="hint">Posuň jezdcem.</p>
+      <div class="pace-display">
+        <div class="pace-emoji" id="pace-emoji"></div>
+        <div class="pace-label" id="pace-label"></div>
+      </div>
+      <input type="range" id="pace" class="pace-range" min="0" max="4" step="1" value="2" aria-label="Tempo dovolené">
+      <div class="pace-ends"><span>Relax</span><span>Akce</span></div>
+      <button id="pace-next" class="btn btn-next" type="button">Pokračovat</button>
+    </section>
+
+    <!-- Krok 6: dějepisný kvíz -->
+    <section class="step" id="step-quiz">
+      <div class="emoji" aria-hidden="true">📝</div>
+      <h2>Malá písemka z dějepisu</h2>
+      <p class="hint">Dneska pro změnu zkouší pan inženýr. Bez taháků! 😄</p>
+      <div class="quiz" id="quiz"></div>
+      <div class="quiz-grade" id="quiz-grade" aria-live="polite"></div>
+      <button id="quiz-next" class="btn btn-next" type="button" disabled>Odevzdat písemku</button>
+    </section>
+
+    <!-- Krok 7: přání -->
+    <section class="step" id="step-wish">
+      <div class="emoji" aria-hidden="true">💭</div>
+      <h2>Něco, co v Itálii musíme zažít?</h2>
+      <p class="hint">Napiš cokoliv – nebo klidně přeskoč.</p>
+      <textarea id="wish" class="wish" rows="4" maxlength="500"
+        placeholder="Třeba projížďka na lodi, západ slunce v Positanu, kurz vaření těstovin…"></textarea>
+      <button id="wish-next" class="btn btn-next" type="button">Přeskočit</button>
+    </section>
+
+    <!-- Finále: letenka -->
+    <section class="step" id="step-final">
+      <h2>Hotovo! Tady je tvoje letenka ✈️</h2>
+      <p class="countdown" id="countdown"></p>
+      <div class="ticket-flip" id="ticket-flip" role="button" tabindex="0" aria-label="Otočit letenku">
+        <div class="ticket-inner">
+
+          <!-- Přední strana: to podstatné -->
+          <div class="ticket ticket-front" id="ticket">
+            <div class="ticket-stamp" aria-hidden="true">Bez žáků<br><small>schváleno</small></div>
+            <div class="ticket-top">
+              <span>Boarding pass</span>
+              <span>✈️ Itálie 2027</span>
+            </div>
+            <div class="ticket-route">
+              <div><small>Vídeň</small><strong>VIE</strong></div>
+              <div class="ticket-plane" aria-hidden="true">- - - ✈ - - -</div>
+              <div><small>Itálie</small><strong>ITA</strong></div>
+            </div>
+            <div class="ticket-body">
+              <div class="ticket-field"><small>Pasažérka</small><strong id="t-passenger"></strong></div>
+              <div class="ticket-field"><small>Sedadlo</small><strong>U okýnka 🪟</strong></div>
+              <div class="ticket-field"><small>Odlet</small><strong id="t-from"></strong></div>
+              <div class="ticket-field"><small>Návrat</small><strong id="t-to"></strong></div>
+              <div class="ticket-field wide"><small>Zastávky</small><strong id="t-places"></strong></div>
+            </div>
+            <div class="flip-hint" aria-hidden="true">psst… otoč mě ↻</div>
+            <div class="ticket-tear" aria-hidden="true"></div>
+            <div class="ticket-bottom">
+              <svg class="code2d" id="code2d" aria-hidden="true"></svg>
+              <div class="ticket-ref"><small>Rezervace</small><strong id="t-ref"></strong></div>
+              <div class="ticket-gate"><small>Gate</small><strong>IT 🍕</strong></div>
+            </div>
+          </div>
+
+          <!-- Zadní strana: drobné písmo -->
+          <div class="ticket ticket-back" aria-hidden="true">
+            <div class="ticket-top ticket-top-back">
+              <span>Drobné písmo 🔍</span>
+              <span>Podmínky přepravy</span>
+            </div>
+            <div class="ticket-body">
+              <div class="ticket-field"><small>Kapitán letu</small><strong>Pan inženýr 👨‍✈️</strong></div>
+              <div class="ticket-field"><small>Technická kontrola</small><strong>Provedl Ing. 🔧</strong></div>
+              <div class="ticket-field"><small>Zavazadla</small><strong>1 kufr, 0 žáků 🎒</strong></div>
+              <div class="ticket-field"><small>Opravování písemek</small><strong>Zakázáno ✋</strong></div>
+              <div class="ticket-field"><small>Doprovodný program</small><strong>Dějepis bez zkoušení 🏛️</strong></div>
+              <div class="ticket-field"><small>Domácí úkol</small><strong>Dát si gelato 🍦</strong></div>
+              <div class="ticket-field wide"><small>Známka z dějepisu</small><strong id="t-grade"></strong></div>
+              <div class="ticket-field wide"><small>Těšíme se na</small><strong id="t-excite"></strong></div>
+              <div class="ticket-field wide"><small>Tempo</small><strong id="t-pace"></strong></div>
+              <div class="ticket-field wide" id="t-wish-row"><small>Musíme zažít</small><strong id="t-wish"></strong></div>
+            </div>
+            <div class="ticket-sign">Schválil: <span>Ing.</span> ✍️</div>
+          </div>
+
+        </div>
+      </div>
+      <div class="ticket-actions">
+        <button class="flip-btn" id="flip-btn" type="button">↻ Otočit letenku</button>
+        <button class="flip-btn" id="save-ticket" type="button">📥 Uložit letenku</button>
+      </div>
+      <button id="send-answer" class="btn btn-next btn-send" type="button">Poslat odpověď 📨</button>
+      <p class="send-status" id="send-status" aria-live="polite"></p>
+      <button class="rethink" id="rethink" type="button">Vlastně si to ještě rozmyslím…</button>
+
+      <!-- Náhled uložené letenky (na telefonu se obrázek ukládá podržením prstu) -->
+      <div class="save-modal" id="save-modal" hidden>
+        <div class="save-box">
+          <img id="save-img" alt="Letenka do Itálie">
+          <p>Na telefonu podrž prst na obrázku a zvol <strong>Uložit</strong>.</p>
+          <div class="save-actions">
+            <a class="btn btn-next" id="save-link" download="letenka-italie-2027.png">Stáhnout</a>
+            <button class="flip-btn" id="save-close" type="button">Zavřít</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="photos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
