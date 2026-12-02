@@ -658,7 +658,7 @@ function answerText() {
 // ---------- Odeslání odpovědi e-mailem (Web3Forms) ----------
 // Klíč získáš zdarma na https://web3forms.com – zadáš svůj e-mail a klíč ti přijde poštou.
 // Klíč není tajný (jen říká, na jaký e-mail se má zpráva poslat), takže může být tady.
-const WEB3FORMS_KEY = "";
+const WEB3FORMS_KEY = "0e57fb5c-e235-4390-ae24-72cd312455f8";
 
 const sendBtn = document.getElementById("send-answer");
 sendBtn.addEventListener("click", async () => {
